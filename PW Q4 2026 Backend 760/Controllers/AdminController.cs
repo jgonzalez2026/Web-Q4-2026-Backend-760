@@ -92,7 +92,7 @@ public class AdminController : ControllerBase
             { "Status", "rechazada" },
             { "UpdatedAt", DateTime.UtcNow }
         };
-        await docRef.UpdateAsync(cambios);s
+        await docRef.UpdateAsync(cambios);
 
         await SaveHistory("Company", id, company.Status, "rechazada", "");
 
