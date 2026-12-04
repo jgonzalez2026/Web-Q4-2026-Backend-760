@@ -7,8 +7,8 @@ using PW_Q4_2026_Backend_760.Services;
 
 namespace PW_Q4_2026_Backend_760.Controllers;
 
-// controlador del panel de administrador es la coordinacion de practicas
-// todo lo de aqui solo lo puede usar el rol (admin)
+
+// todo lo de aqui solo lo puede usar el rol admi
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = "admin")]
@@ -20,8 +20,7 @@ public class AdminController : ControllerBase
     {
         _firebaseService = firebaseService;
     }
-    // ===================== EMPRESAS =====================
-    // el get api/admin/companies?status=pendiente
+    //  EMPRESAS 
     // lista todas las empresas se puede filtrar por estado
     [HttpGet("companies")]
     public async Task<IActionResult> GetCompanies(string status = "")
@@ -42,8 +41,7 @@ public class AdminController : ControllerBase
 
         return Ok(lista);
     }
-
-    // put api/admin/companies/{id}/approve
+    
     // aprueba una empresa para que pueda publicar plazas
     [HttpPut("companies/{id}/approve")]
     public async Task<IActionResult> ApproveCompany(string id)
@@ -74,8 +72,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Empresa aprobada" });
     }
-
-    // put api/admin/companies/{id}/reject
+    
     // rechaza el registro de una empresa
     [HttpPut("companies/{id}/reject")]
     public async Task<IActionResult> RejectCompany(string id)
@@ -95,14 +92,13 @@ public class AdminController : ControllerBase
             { "Status", "rechazada" },
             { "UpdatedAt", DateTime.UtcNow }
         };
-        await docRef.UpdateAsync(cambios);
+        await docRef.UpdateAsync(cambios);s
 
         await SaveHistory("Company", id, company.Status, "rechazada", "");
 
         return Ok(new { message = "Empresa rechazada" });
     }
-
-    // put api/admin/companies/{id}
+    
     // editar los datos de una empresa
     [HttpPut("companies/{id}")]
     public async Task<IActionResult> UpdateCompany(string id, UpdateCompanyDto dto)
@@ -133,8 +129,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Empresa actualizada" });
     }
-
-    // PUT api/admin/companies/{id}/deactivate
+    
     // desactiva la empresa y su usuario 
     [HttpPut("companies/{id}/deactivate")]
     public async Task<IActionResult> DeactivateCompany(string id)
@@ -171,8 +166,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Empresa desactivada" });
     }
-
-    // put api/admin/companies/{id}/activate
+    
     // vuelve a activar una empresa desactivada
     [HttpPut("companies/{id}/activate")]
     public async Task<IActionResult> ActivateCompany(string id)
@@ -210,8 +204,7 @@ public class AdminController : ControllerBase
     }
 
 
-    // ==================== ESTUDIANTES ====================
-    // get api/admin/students?career=Ingenieria en Sistemas
+    // ESTUDIANTES
     // lista los estudiantes -sin la contraseña
     [HttpGet("students")]
     public async Task<IActionResult> GetStudents(string career = "")
@@ -245,8 +238,7 @@ public class AdminController : ControllerBase
 
         return Ok(lista);
     }
-
-    // put api/admin/students/{id}/enable
+    
     // habilita al estudiante para hacer la practica
     [HttpPut("students/{id}/enable")]
     public async Task<IActionResult> EnableStudent(string id, EnableStudentDto dto)
@@ -284,8 +276,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Estudiante habilitado para la practica" });
     }
-
-    // PUT api/admin/students/{id}/disable-internship
+    
     // le quita la habilitacion al estudiante
     [HttpPut("students/{id}/disable-internship")]
     public async Task<IActionResult> DisableStudentInternship(string id)
@@ -309,8 +300,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Se quito la habilitacion del estudiante" });
     }
-
-    // put api/admin/students/{id}
+    
     // editar datos del estudiante
     [HttpPut("students/{id}")]
     public async Task<IActionResult> UpdateStudent(string id, UpdateStudentDto dto)
@@ -339,8 +329,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Estudiante actualizado" });
     }
-
-    // put api/admin/students/{id}/deactivate
+    
     // desactiva la cuenta del estudiante (no se borra)
     [HttpPut("students/{id}/deactivate")]
     public async Task<IActionResult> DeactivateStudent(string id)
@@ -364,8 +353,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Estudiante desactivado" });
     }
-
-    // PUT api/admin/students/{id}/activate
+    
     [HttpPut("students/{id}/activate")]
     public async Task<IActionResult> ActivateStudent(string id)
     {
@@ -390,8 +378,7 @@ public class AdminController : ControllerBase
     }
 
 
-    // ===================== CARRERAS ======================
-    // get api/admin/careers
+    //       CARRERAS
     // lista de carreras con sus horas
     [AllowAnonymous]
     [HttpGet("careers")]
@@ -407,8 +394,7 @@ public class AdminController : ControllerBase
 
         return Ok(lista);
     }
-
-    // post api/admin/careers
+    
     // crea una carrera con las horas que pide
     [HttpPost("careers")]
     public async Task<IActionResult> CreateCareer(CareerDto dto)
@@ -443,8 +429,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Carrera creada", id = career.Id });
     }
-
-    // put api/admin/careers/{id}
+    
     // cambia el nombre o las horas de una carrera
     [HttpPut("careers/{id}")]
     public async Task<IActionResult> UpdateCareer(string id, CareerDto dto)
@@ -473,8 +458,7 @@ public class AdminController : ControllerBase
     }
 
     
-    // ====================== PLAZAS =======================
-    // get api/admin/positions?status=pendiente
+    //      PLAZAS
     // lista las plazas con el nombre de la empresa y cuantas postulaciones tienen
     [HttpGet("positions")]
     public async Task<IActionResult> GetPositions(string status = "")
@@ -528,8 +512,6 @@ public class AdminController : ControllerBase
 
         return Ok(lista);
     }
-
-    // get api/admin/positions/summary
     // separa las plazas en abiertas, ocupadas y sin postulantes
     [HttpGet("positions/summary")]
     public async Task<IActionResult> GetPositionsSummary()
@@ -583,8 +565,7 @@ public class AdminController : ControllerBase
             sinPostulantes = sinPostulantes
         });
     }
-
-    // PUT api/admin/positions/{id}/publish
+    
     // publica una plaza para que los estudiantes la vean
     [HttpPut("positions/{id}/publish")]
     public async Task<IActionResult> PublishPosition(string id)
@@ -634,8 +615,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Plaza publicada" });
     }
-
-    // put api/admin/positions/{id}/close
+    
     // cierra una plaza
     [HttpPut("positions/{id}/close")]
     public async Task<IActionResult> ClosePosition(string id)
@@ -661,8 +641,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Plaza cerrada" });
     }
-
-    // put api/admin/positions/{id}/suspend
+    
     // suspende una plaza (deja de verse pero se puede volver a publicar)
     [HttpPut("positions/{id}/suspend")]
     public async Task<IActionResult> SuspendPosition(string id)
@@ -693,9 +672,7 @@ public class AdminController : ControllerBase
 
         return Ok(new { message = "Plaza suspendida" });
     }
-
-
-    // ================ FUNCIONES DE AYUDA =================
+    
 
 // guarda un registro en la coleccion History
     private async Task SaveHistory(string entity, string entityId, string oldStatus, string newStatus, string comment)

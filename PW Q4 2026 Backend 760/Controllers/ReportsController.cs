@@ -7,8 +7,6 @@ using PW_Q4_2026_Backend_760.Services;
 namespace PW_Q4_2026_Backend_760.Controllers;
 
 // controlador de reportes para el dashboard del admin
-// todos los endpoints aceptan filtros opcionales:
-//   career = carrera, companyId = empresa, from y to = rango de fechas
 [ApiController]
 [Route("api/reports")]
 [Authorize(Roles = "admin")]
@@ -20,7 +18,7 @@ public class ReportsController : ControllerBase
     {
         _firebaseService = firebaseService;
     }
-    // get api/reports/dashboard
+    
     // totales para las tarjetas del dashboard datos para los graficos
     [HttpGet("dashboard")]
     public async Task<IActionResult> GetDashboard(string career = "", string companyId = "", DateTime? from = null, DateTime? to = null)
@@ -280,7 +278,6 @@ public class ReportsController : ControllerBase
     }
 
     
-    // get api/reports/positions-table
     // tabla con todas las plazas y sus datos
  
     [HttpGet("positions-table")]
@@ -332,8 +329,7 @@ public class ReportsController : ControllerBase
 
         return Ok(tabla);
     }
-    
-    // ================ FUNCIONES DE AYUDA =================
+   
     
     // devuelve el periodo de una fecha
     private string GetPeriodo(DateTime fecha, string type)
@@ -357,7 +353,7 @@ public class ReportsController : ControllerBase
             return false;
         }
 
-        // le sumamos un dia al "to" para que incluya todo ese dia
+        // le sumamos un dia al to  para que incluya todo ese dia
         if (to != null && fecha >= to.Value.AddDays(1))
         {
             return false;
@@ -387,7 +383,6 @@ public class ReportsController : ControllerBase
     }
 
     // trae las postulaciones aplicando los filtros
-    // para filtrar por carrera usamos la carrera de la plaza
     private async Task<List<Application>> GetApplications(string career, string companyId, DateTime? from, DateTime? to)
     {
         var snapshot = await _firebaseService.GetCollection("Applications").GetSnapshotAsync();
@@ -461,7 +456,7 @@ public class ReportsController : ControllerBase
         return lista;
     }
 
-    // devuelve un diccionario con: id de la plaza -> carrera
+    // devuelve un diccionario con: id de la plaza -carrera
     private async Task<Dictionary<string, string>> GetCarrerasDePlazas()
     {
         var snapshot = await _firebaseService.GetCollection("Positions").GetSnapshotAsync();
