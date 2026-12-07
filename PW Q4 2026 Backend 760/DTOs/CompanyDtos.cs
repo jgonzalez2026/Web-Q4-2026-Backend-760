@@ -1,8 +1,6 @@
 namespace PW_Q4_2026_Backend_760.DTOs;
-
-// ===== DTOs que usa el panel de empresa (Jorge) =====
-
-// para que una empresa cree su cuenta
+//hecha por: Jorge Valeriano
+// DTOs que usa el panel de empresa para que una empresa cree su cuenta
 public class RegisterCompanyDto
 {
     // datos del encargado (el usuario que va a iniciar sesion)

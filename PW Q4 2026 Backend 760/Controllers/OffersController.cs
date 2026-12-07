@@ -7,10 +7,12 @@ using PW_Q4_2026_Backend_760.Services;
 
 namespace PW_Q4_2026_Backend_760.Controllers;
 
+// Hecho por: Jorge Valeriano
 // Controlador para que el estudiante acepte o rechace una oferta
-// Hecho por: Jorge
+
 // aqui esta lo mas importante del control de cupos:
-// usamos una TRANSACCION de Firestore para que dos estudiantes no agarren el ultimo cupo al mismo tiempo
+// usamos una TRANSACCION de Firestore para que dos estudiantes no agarren el ultimo cupo al mismo tiempo:
+
 [ApiController]
 [Route("api/offers")]
 [Authorize(Roles = "estudiante")]
@@ -23,7 +25,6 @@ public class OffersController : ControllerBase
         _firebaseService = firebaseService;
     }
 
-    // POST api/offers/{applicationId}/accept
     // el estudiante acepta la oferta. En una sola transaccion:
     //  1. se descuenta un cupo de la plaza (y si llega a 0 se cierra)
     //  2. la postulacion pasa a "aceptada"
@@ -47,8 +48,6 @@ public class OffersController : ControllerBase
         // la transaccion devuelve un texto: "" si todo salio bien, o el mensaje de error
         string error = await db.RunTransactionAsync<string>(async transaction =>
         {
-            // ---------- PRIMERO LEEMOS TODO (en firestore hay que leer antes de escribir) ----------
-
             // la postulacion
             var appRef = applicationsCollection.Document(applicationId);
             var appSnap = await transaction.GetSnapshotAsync(appRef);
@@ -110,8 +109,6 @@ public class OffersController : ControllerBase
             {
                 horasRequeridas = carreraSnap.Documents[0].ConvertTo<Career>().RequiredHours;
             }
-
-            // ---------- AHORA ESCRIBIMOS ----------
 
             // 1. descontamos el cupo
             int cuposLibres = position.AvailableSlots - 1;
@@ -197,7 +194,7 @@ public class OffersController : ControllerBase
             hAccept.Date = DateTime.UtcNow;
             transaction.Set(hAcceptRef, hAccept);
 
-            return ""; // todo bien
+            return "";
         });
 
         if (error != "")
@@ -208,7 +205,6 @@ public class OffersController : ControllerBase
         return Ok(new { message = "¡Oferta aceptada! Tu practica ya esta en curso" });
     }
 
-    // POST api/offers/{applicationId}/reject
     // el estudiante rechaza la oferta (la postulacion queda como "declinada")
     [HttpPost("{applicationId}/reject")]
     public async Task<IActionResult> RejectOffer(string applicationId)

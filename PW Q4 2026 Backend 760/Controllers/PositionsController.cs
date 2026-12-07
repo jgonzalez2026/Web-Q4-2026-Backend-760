@@ -8,7 +8,7 @@ using PW_Q4_2026_Backend_760.Services;
 namespace PW_Q4_2026_Backend_760.Controllers;
 
 // Controlador de plazas para la empresa
-// Hecho por: Jorge
+// Hecho por: Jorge Valeriano
 // (la busqueda de plazas para el estudiante la hace Isaias en otro controlador)
 [ApiController]
 [Route("api/positions")]
@@ -21,7 +21,6 @@ public class PositionsController : ControllerBase
         _firebaseService = firebaseService;
     }
 
-    // POST api/positions
     // la empresa registra una plaza nueva, queda "pendiente" hasta que el admin la publique
     [Authorize(Roles = "empresa")]
     [HttpPost]
@@ -75,7 +74,6 @@ public class PositionsController : ControllerBase
         return Ok(new { message = "Plaza enviada a revision", id = position.Id });
     }
 
-    // GET api/positions/mine
     // la empresa ve sus plazas con la cantidad de postulaciones
     [Authorize(Roles = "empresa")]
     [HttpGet("mine")]
@@ -121,7 +119,6 @@ public class PositionsController : ControllerBase
         return Ok(lista);
     }
 
-    // GET api/positions/{id}
     // ver el detalle de una plaza (cualquier usuario con sesion)
     [Authorize]
     [HttpGet("{id}")]
@@ -137,7 +134,7 @@ public class PositionsController : ControllerBase
         return Ok(doc.ConvertTo<Position>());
     }
 
-    // PUT api/positions/{id}
+
     // editar una plaza, solo si no tiene practicantes en curso
     [Authorize(Roles = "empresa")]
     [HttpPut("{id}")]
@@ -171,7 +168,7 @@ public class PositionsController : ControllerBase
             return BadRequest(new { message = "No se puede editar una plaza cerrada" });
         }
 
-        // no se puede editar si hay practicantes en curso
+        // dato no se puede editar si hay practicantes en curso 
         bool hayPracticantes = await TienePracticantesEnCurso(id);
         if (hayPracticantes)
         {
@@ -205,7 +202,6 @@ public class PositionsController : ControllerBase
         return Ok(new { message = "Plaza actualizada" });
     }
 
-    // PUT api/positions/{id}/close
     // la empresa cierra su plaza, solo si no tiene practicantes en curso
     [Authorize(Roles = "empresa")]
     [HttpPut("{id}/close")]
@@ -260,10 +256,6 @@ public class PositionsController : ControllerBase
 
         return Ok(new { message = "Plaza cerrada" });
     }
-
-    // =====================================================
-    // ================ FUNCIONES DE AYUDA =================
-    // =====================================================
 
     // revisa que los datos de la plaza esten bien, devuelve "" si todo esta bien
     private string ValidarPlaza(PositionDto dto)

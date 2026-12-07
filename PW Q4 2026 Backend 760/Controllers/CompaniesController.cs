@@ -9,8 +9,9 @@ using PW_Q4_2026_Backend_760.Services;
 
 namespace PW_Q4_2026_Backend_760.Controllers;
 
+// Hecho por: Jorge Valeriano
 // Controlador para el registro de empresas y ver los datos de mi empresa
-// Hecho por: Jorge
+
 [ApiController]
 [Route("api/companies")]
 public class CompaniesController : ControllerBase
@@ -22,7 +23,7 @@ public class CompaniesController : ControllerBase
         _firebaseService = firebaseService;
     }
 
-    // POST api/companies/register
+   
     // una empresa crea su cuenta, queda "pendiente" hasta que el admin la apruebe
     // se crea un usuario con rol "empresa" y un documento en Companies
     [HttpPost("register")]
@@ -91,7 +92,6 @@ public class CompaniesController : ControllerBase
         });
     }
 
-    // GET api/companies/mine
     // la empresa ve sus propios datos y su estado de aprobacion
     [Authorize(Roles = "empresa")]
     [HttpGet("mine")]

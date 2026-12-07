@@ -8,7 +8,7 @@ using PW_Q4_2026_Backend_760.Services;
 namespace PW_Q4_2026_Backend_760.Controllers;
 
 // Controlador para que la empresa revise las postulaciones y seleccione practicantes
-// Hecho por: Jorge
+// Hecho por: Jorge Valeriano
 // la empresa solo puede ver las postulaciones de SUS plazas
 [ApiController]
 [Route("api/company/applications")]
@@ -22,7 +22,6 @@ public class CompanyApplicationsController : ControllerBase
         _firebaseService = firebaseService;
     }
 
-    // GET api/company/applications?positionId=xxxx
     // lista las postulaciones de mis plazas con el perfil del estudiante y sus documentos
     [HttpGet]
     public async Task<IActionResult> GetApplications(string positionId = "")
@@ -88,7 +87,6 @@ public class CompanyApplicationsController : ControllerBase
         return Ok(lista);
     }
 
-    // PUT api/company/applications/{id}/status
     // cambia el estado de la postulacion: preseleccionada, entrevista o rechazada
     // (para "seleccionada" se usa el endpoint de offer)
     [HttpPut("{id}/status")]
@@ -137,7 +135,6 @@ public class CompanyApplicationsController : ControllerBase
         return Ok(new { message = "Estado actualizado a " + dto.Status });
     }
 
-    // POST api/company/applications/{id}/offer
     // selecciona al estudiante y le manda la oferta de practica
     [HttpPost("{id}/offer")]
     public async Task<IActionResult> SendOffer(string id)
@@ -192,10 +189,7 @@ public class CompanyApplicationsController : ControllerBase
         return Ok(new { message = "Oferta enviada al estudiante" });
     }
 
-    // =====================================================
-    // ================ FUNCIONES DE AYUDA =================
-    // =====================================================
-
+  
     // devuelve el id de la empresa del usuario logueado ("" si no tiene)
     private async Task<string> GetMyCompanyId()
     {
