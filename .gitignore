@@ -6,7 +6,7 @@ obj/
 #Rider
 .idea/
 
-# Las credenciales de Firebase NUNCA deben subirse a git.
+# Las credenciales de Firebase nunca deben subirse a git.
 **/Config/firebase-credentials.json
 
 ## Appsettings de desarrollo puede tener datos sensibles.
@@ -20,3 +20,6 @@ Thumbs.db
 
 *.user
 *.suo
+
+#archivos subidos para el storage simulado
+Storage/

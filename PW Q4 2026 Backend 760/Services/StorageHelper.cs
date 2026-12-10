@@ -1,43 +1,41 @@
-using Google.Cloud.Storage.V1;
-
 namespace PW_Q4_2026_Backend_760.Services;
 
-// esta clase es para subir y bajar archivos de firebase storage
-// la usan las postulaciones (cv y carta) y las constancias
+// esta clase sube y baja los archivos (cv, carta y constancias)
+// firebase storage pide el plan de pago, pero el inge nos dejó a nuestra elección, así que lo simulamos
+// guardamos los archivos en la carpeta "Storage" del proyecto con las mismas rutas que tendria el bucket (applications/documents/ y internships/certificates/)
 public class StorageHelper
 {
-    // el cliente de storage, lo creamos una sola vez
-    private static StorageClient? _client;
-
-    private static StorageClient GetClient()
+    // la carpeta donde quedan los archivos
+    private static string GetCarpeta()
     {
-        if (_client == null)
-        {
-            // usamos las mismas credenciales de firebase que el FirebaseService
-            var path = Path.Combine(AppContext.BaseDirectory, "Config", "firebase-credentials.json");
-            Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", path);
-
-            _client = StorageClient.Create();
-        }
-        return _client;
+        return Path.Combine(Directory.GetCurrentDirectory(), "Storage");
     }
 
-    // sube un archivo al bucket en la ruta que le digamos
+    // guarda un archivo en la ruta que le digamos
+    // el bucket ya no se usa pero lo dejamos pa no cambiar los controladores
     public static async Task Upload(string bucket, string ruta, Stream archivo, string tipo)
     {
-        var client = GetClient();
-        await client.UploadObjectAsync(bucket, ruta, tipo, archivo);
+        string rutaCompleta = Path.Combine(GetCarpeta(), ruta);
+
+        // si la carpeta no existe la creamos
+        Directory.CreateDirectory(Path.GetDirectoryName(rutaCompleta)!);
+
+        using (var destino = File.Create(rutaCompleta))
+        {
+            await archivo.CopyToAsync(destino);
+        }
     }
 
-    // baja un archivo del bucket y lo devuelve en bytes
+    // lee un archivo guardado y lo devuelve en bytes
     public static async Task<byte[]> Download(string bucket, string ruta)
     {
-        var client = GetClient();
+        string rutaCompleta = Path.Combine(GetCarpeta(), ruta);
 
-        using (var memoria = new MemoryStream())
+        if (File.Exists(rutaCompleta) == false)
         {
-            await client.DownloadObjectAsync(bucket, ruta, memoria);
-            return memoria.ToArray();
+            throw new FileNotFoundException("No se encontro el archivo " + ruta);
         }
+
+        return await File.ReadAllBytesAsync(rutaCompleta);
     }
 }
