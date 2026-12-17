@@ -254,14 +254,39 @@ public class InternshipsController : ControllerBase
         var logs = await TraerBitacora(id);
         var avance = await CalcularAvance(internship);
         
-        var historySnap = await _firebaseService.GetCollection("History")
-            .WhereEqualTo("EntityId", id)
+        // el historial se guarda con el id de lo que cambio, asi que juntamos
+        // los cambios de la practica, de cada registro de la bitacora y de la postulacion aceptada
+        var idsHistorial = new List<string>();
+        idsHistorial.Add(id);
+        foreach (var l in logs)
+        {
+            idsHistorial.Add(l.Id);
+        }
+
+        // buscamos la postulacion que el estudiante acepto para esta plaza
+        var appsSnap = await _firebaseService.GetCollection("Applications")
+            .WhereEqualTo("StudentId", internship.StudentId)
             .GetSnapshotAsync();
+        foreach (var doc in appsSnap.Documents)
+        {
+            var app = doc.ConvertTo<Application>();
+            if (app.PositionId == internship.PositionId && app.Status == "aceptada")
+            {
+                idsHistorial.Add(app.Id);
+            }
+        }
 
         var historial = new List<HistoryEntry>();
-        foreach (var doc in historySnap.Documents)
+        foreach (var idCambio in idsHistorial)
         {
-            historial.Add(doc.ConvertTo<HistoryEntry>());
+            var historySnap = await _firebaseService.GetCollection("History")
+                .WhereEqualTo("EntityId", idCambio)
+                .GetSnapshotAsync();
+
+            foreach (var doc in historySnap.Documents)
+            {
+                historial.Add(doc.ConvertTo<HistoryEntry>());
+            }
         }
         historial.Sort((a, b) => a.Date.CompareTo(b.Date));
 
@@ -465,12 +490,17 @@ public class InternshipsController : ControllerBase
             return "Las horas tienen que ser mas de 0 y maximo 12 por dia";
         }
 
-        if (dto.Date.Date > DateTime.UtcNow.Date)
+        // las fechas se comparan con la hora local (Honduras) y no con la UTC
+        // porque si no, despues de las 6pm ya cuenta como el dia siguiente
+        DateTime hoy = DateTime.Now.Date;
+        DateTime inicio = internship.StartDate.ToLocalTime().Date;
+
+        if (dto.Date.Date > hoy)
         {
             return "No puedes registrar horas de dias que todavia no pasan";
         }
 
-        if (dto.Date.Date < internship.StartDate.Date)
+        if (dto.Date.Date < inicio)
         {
             return "La fecha es antes de que empezara tu practica";
         }
